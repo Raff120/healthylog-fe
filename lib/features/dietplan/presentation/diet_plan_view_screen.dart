@@ -94,17 +94,19 @@ class DietPlanViewScreen extends ConsumerWidget {
           style: typography.titleMedium.copyWith(color: colors.textPrimary),
         ),
         actions: [
-          if (planState.value != null && planState.value!.status == PlanStatus.completed)
+          // PV-13: si esporta ogni piano confermato — il Concluso dello
+          // storico (7.5) come il piano bloccato del Paziente, che a questa
+          // vista arriva in ogni stato (UT-8). Non la Bozza.
+          if (planState.value != null && planState.value!.status != PlanStatus.draft)
             PopupMenuButton<String>(
               onSelected: (value) {
                 if (value == 'delete') _delete(context, ref);
-                // PV-13: l'esportazione è possibile per i piani conclusi
-                // dello storico quanto per quelli in corso (7.5).
                 if (value == 'export') _export(context, ref);
               },
               itemBuilder: (context) => [
                 PopupMenuItem(value: 'export', child: Text(context.l10n.planActionExport)),
-                PopupMenuItem(value: 'delete', child: Text(context.l10n.commonDelete, style: TextStyle(color: colors.error))),
+                if (planState.value!.status == PlanStatus.completed)
+                  PopupMenuItem(value: 'delete', child: Text(context.l10n.commonDelete, style: TextStyle(color: colors.error))),
               ],
             ),
         ],
