@@ -321,7 +321,8 @@ class _CurrentPlanCard extends StatelessWidget {
   final DietPlan plan;
   final bool acting;
 
-  /// UT-8, TR-17: redatto dal proprio Nutrizionista — nessuna azione.
+  /// UT-8, TR-17: redatto dal proprio Nutrizionista — nessuna azione di
+  /// disposizione; restano l'esportazione (PV-12) e le note (NP-1).
   final bool locked;
 
   /// 7.1 interfaccia.md: "Redatto da [Nome]" se di un Nutrizionista.
@@ -382,7 +383,11 @@ class _CurrentPlanCard extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               for (final action in [
-                ...locked ? const <_PlanAction>[] : _actionsFor(context, plan.status),
+                // PV-12, 7.1: "Esporta" non è un'azione di disposizione, e
+                // resta al Paziente anche sul piano bloccato (UT-8).
+                ...locked
+                    ? [_PlanAction(context.l10n.planActionExport, onExport)]
+                    : _actionsFor(context, plan.status),
                 // NP-1, NP-3: le annotazioni non sono contenuto del piano, e
                 // il piano bloccato del Paziente non le esclude.
                 _PlanAction(context.l10n.personalPlanNotesTitle, onPersonalNotes),

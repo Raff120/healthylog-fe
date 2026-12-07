@@ -417,6 +417,8 @@ void main() {
     expect(find.text('Concludi'), findsNothing);
     expect(find.text('Modifica'), findsNothing);
     expect(find.byType(FloatingActionButton), findsNothing);
+    // PV-12, 7.1: l'esportazione non è disposizione del piano, e resta.
+    expect(find.text('Esporta'), findsOneWidget);
   });
 
   /// NP-1, NP-3: sul piano redatto dal Nutrizionista il Paziente non ha
