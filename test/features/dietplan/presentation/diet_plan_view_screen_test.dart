@@ -252,4 +252,20 @@ void main() {
     expect(deleteCalled, isTrue);
     expect(find.text('Gestione piano'), findsOneWidget);
   });
+
+  /// PV-13, UT-8: il piano bloccato del Paziente arriva a questa vista in
+  /// ogni stato — vi si esporta, ma non vi si elimina.
+  testWidgets('un piano non Concluso offre "Esporta" ma non "Elimina" (PV-13)', (tester) async {
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _JsonAdapter((_) => _planJson()..['status'] = 'SCHEDULED');
+    dio.interceptors.add(ApiErrorInterceptor());
+
+    await _pumpViewScreen(tester, DietPlanApi(dio));
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Esporta'), findsOneWidget);
+    expect(find.text('Elimina'), findsNothing);
+  });
 }
